@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Masters City RP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+  margin:0;
+  height:100vh;
+  background:url("mst.png") center/cover no-repeat;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:Arial, sans-serif;
+}
+.box{
+  background:#fff;
+  width:350px;
+  padding:30px;
+  border-radius:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+  text-align:center;
+}
+input{
+  width:100%;
+  padding:12px;
+  margin:6px 0;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:6px;
+  background:#3897f0;
+  color:#fff;
+  font-size:15px;
+  cursor:pointer;
+}
+button:hover{background:#2f7bd1}
+.link{
+  margin-top:15px;
+  color:#3897f0;
+  cursor:pointer;
+  font-size:14px;
+}
+img{
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  object-fit:cover;
+  margin-bottom:10px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+  <h2>Masters City</h2>
+  <input id="l_user" placeholder="Username">
+  <input id="l_pass" type="password" placeholder="Password">
+  <button id="loginBtn">Login</button>
+  <div class="link" id="goRegister">Create new account</div>
+</div>
+
+<!-- REGISTER -->
+<div class="box" id="registerBox" style="display:none">
+  <h2>Create Account</h2>
+  <input id="r_user" placeholder="Username">
+  <input id="r_rpname" placeholder="RP Name">
+  <input id="r_rpage" type="number" placeholder="RP Age">
+  <input id="r_pass" type="password" placeholder="Password">
+  <input id="r_cpass" type="password" placeholder="Confirm Password">
+  <input type="file" id="r_img" accept="image/*">
+  <button id="createBtn">Create Account</button>
+  <div class="link" id="goLogin">Back to login</div>
+</div>
+
+<!-- PROFILE -->
+<div class="box" id="profileBox" style="display:none">
+  <img id="p_img">
+  <h3 id="p_user"></h3>
+  <p id="p_rpinfo"></p>
+  <button id="logoutBtn">Logout</button>
+</div>
+
+<script>
+const loginBox = document.getElementById("loginBox");
+const registerBox = document.getElementById("registerBox");
+const profileBox = document.getElementById("profileBox");
+
+// Switch pages
+document.getElementById("goRegister").addEventListener("click",()=>{
+  loginBox.style.display="none";
+  registerBox.style.display="block";
+});
+document.getElementById("goLogin").addEventListener("click",()=>{
+  registerBox.style.display="none";
+  loginBox.style.display="block";
+});
+
+// Create Account
+document.getElementById("createBtn").addEventListener("click",()=>{
+  const u = document.getElementById("r_user").value.trim();
+  const rpname = document.getElementById("r_rpname").value.trim();
+  const rpage = document.getElementById("r_rpage").value.trim();
+  const p = document.getElementById("r_pass").value.trim();
+  const cp = document.getElementById("r_cpass").value.trim();
+  const imgFile = document.getElementById("r_img").files[0];
+
+  if(!u || !rpname || !rpage || !p || !cp || !imgFile){
+    alert("3mr kolchi!");
+    return;
+  }
+
+  if(p !== cp){
+    alert("Password ma matchach!");
+    return;
+  }
+
+  if(localStorage.getItem(u)){
+    alert("Account deja kayn!");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(){
+    localStorage.setItem(u,JSON.stringify({
+      rpname:rpname,
+      rpage:rpage,
+      pass:p,
+      img:reader.result
+    }));
+    localStorage.setItem("current",u);
+    showProfile();
+  }
+  reader.readAsDataURL(imgFile);
+});
+
+// Login
+document.getElementById("loginBtn").addEventListener("click",()=>{
+  const u = document.getElementById("l_user").value.trim();
+  const p = document.getElementById("l_pass").value.trim();
+  const data = localStorage.getItem(u);
+  if(!data){alert("Account ma kaynch"); return;}
+  const acc = JSON.parse(data);
+  if(acc.pass !== p){alert("Password ghalat"); return;}
+  localStorage.setItem("current",u);
+  showProfile();
+});
+
+// Show Profile
+function showProfile(){
+  const u = localStorage.getItem("current");
+  const acc = JSON.parse(localStorage.getItem(u));
+  loginBox.style.display="none";
+  registerBox.style.display="none";
+  profileBox.style.display="block";
+
+  document.getElementById("p_img").src = acc.img;
+  document.getElementById("p_user").innerText = u;
+  document.getElementById("p_rpinfo").innerText = `RP Name: ${acc.rpname} | RP Age: ${acc.rpage}`;
+}
+
+// Logout
+document.getElementById("logoutBtn").addEventListener("click",()=>{
+  localStorage.removeItem("current");
+  profileBox.style.display="none";
+  loginBox.style.display="block";
+});
+</script>
+
+</body>
+</html>
